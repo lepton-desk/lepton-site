@@ -72,6 +72,52 @@ h1#_top {
 .sl-markdown-content code:not(pre code) {
 	font-size: 0.88em;
 }
+/* Square, as every corner here; the round button is Starlight's. */
+.sl-menu-button,
+mobile-starlight-toc .toggle {
+	border-radius: 0;
+	box-shadow: none;
+}
+@media (max-width: 50rem) {
+	/* Touch areas of 44px around the 32px drawings. */
+	site-search > button {
+		position: relative;
+	}
+	.sl-menu-button::after,
+	site-search > button::after {
+		content: "";
+		position: absolute;
+		inset: -6px;
+	}
+	/* A name and what it is: one above the other, so nothing is cut at the edge. Tables with
+	   more columns are compared across, and scroll. */
+	.sl-markdown-content table:not(:has(th:nth-child(3))) {
+		& thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		& tbody,
+		& tr,
+		& td {
+			display: block;
+		}
+		& tr {
+			padding-block: 0.75rem;
+			border-bottom: 1px solid var(--sl-color-gray-5);
+		}
+		& td {
+			padding: 0;
+			border: 0;
+			overflow-wrap: anywhere;
+		}
+		& td + td {
+			margin-top: 0.35rem;
+		}
+	}
+}
 ::selection {
 	background: var(--sl-color-accent);
 	color: var(--sl-color-black);
