@@ -21,12 +21,12 @@ const t = site[lang];
 		<Logo size={28} wordmark={false} />
 		<span class="brand">Lepton <span class="desk">Desk</span></span>
 	</a>
-	<ul>
+	<ul data-tap="below">
 		<li><a href={t.docsHref}>{t.docs}</a></li>
 		<li><a href={t.blogHref} aria-current={current === 'blog' ? 'page' : undefined}>{t.blog}</a></li>
 		<li><a href={githubUrl}>{t.github}</a></li>
 	</ul>
-	<div class="controls">
+	<div class="controls" data-tap="above">
 		<p class="langs">
 			<a href={paths.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
 			<a href={paths.tr} hreflang="tr" lang="tr" aria-current={lang === 'tr' ? 'page' : undefined}>TR</a>

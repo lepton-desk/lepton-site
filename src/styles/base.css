@@ -54,3 +54,20 @@ p {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+/* On a narrow screen the index strip's links and switches take a 44px press without growing:
+   the area reaches into the strip's own padding, and the two rows share the gap between them. */
+@media (max-width: 47.5rem) {
+	[data-tap] :is(a, button) {
+		position: relative;
+	}
+	[data-tap] :is(a, button)::after {
+		content: "";
+		position: absolute;
+	}
+	[data-tap="above"] :is(a, button)::after {
+		inset: -12px 0 -5px;
+	}
+	[data-tap="below"] a::after {
+		inset: -7px -10px -15px;
+	}
+}

@@ -27,14 +27,14 @@ const isTr = text.htmlLang === 'tr';
 			<Logo size={28} wordmark={false} />
 			<span class="brand">Lepton <span class="desk">Desk</span></span>
 		</a>
-		<span class="plate-id">{t.id}</span>
-		<ul>
+		<span class="plate-id">{t.id} <span lang="en">Linux</span> {t.and} <span lang="en">Windows</span></span>
+		<ul data-tap="below">
 			<li><a href={t.docsHref}>{n.docs}</a></li>
 			<li><a href={isTr ? '/tr/blog/' : '/blog/'}>Blog</a></li>
 			<li class="wide"><a href="#status">{n.status}</a></li>
 			<li><a href={githubUrl}>{n.github}</a></li>
 		</ul>
-		<div class="controls">
+		<div class="controls" data-tap="above">
 			<p class="langs">
 				<a href="/" hreflang="en" lang="en" aria-current={isTr ? undefined : 'page'}>EN</a>
 				<a href="/tr/" hreflang="tr" lang="tr" aria-current={isTr ? 'page' : undefined}>TR</a>
@@ -46,7 +46,7 @@ const isTr = text.htmlLang === 'tr';
 	<div class="event" data-event>
 		<h1>Lepton</h1>
 		<p class="offer">{t.offer}</p>
-		<Actions copy={t.copy} copied={t.copied} docs={t.docs} docsHref={t.docsHref} github={t.github} />
+		<Actions copy={t.copy} copied={t.copied} docs={t.docs} docsHref={t.docsHref} github={t.github} windows={t.windows} />
 	</div>
 
 	<ul class="notes" aria-hidden="true">
@@ -196,9 +196,14 @@ const isTr = text.htmlLang === 'tr';
 		// Each note tries spots around its anchor and takes the one that covers the fewest
 		// bubbles, never the text column, the index strip, the scale or another note.
 		const placeNotes = (root: DOMRect) => {
+			// On a phone the widest note, the IPC one, has no clear spot beside the right spiral:
+			// it goes under the left one. It and the engine's are placed first: the core's, the
+			// narrowest, still finds a spot after them.
+			const narrow = width < 760;
+			const lowest = products[3].points.slice(20).reduce((a, b) => (b.y > a.y ? b : a));
 			const anchors: Record<string, Point> = {
 				core: vertex,
-				ipc: products[0].points[Math.floor(products[0].points.length * 0.07)],
+				ipc: narrow ? lowest : products[0].points[Math.floor(products[0].points.length * 0.07)],
 				engine: along(products[1], 0.6),
 				platform: along(products[2], 0.55),
 			};
@@ -219,30 +224,47 @@ const isTr = text.htmlLang === 'tr';
 				blocked.push({ x: r.left - root.left, y: r.top - root.top, w: r.width, h: r.height });
 			}
 			const ink = products.flatMap((track) => track.points.filter((_, i) => i % 3 === 0));
+			// Where a leader meets its note: beside it at half its height, above or below at its edge.
+			const edgeOf = (at: Point, box: Box): Point => {
+				const x = Math.min(Math.max(at.x, box.x), box.x + box.w);
+				const over = x === at.x;
+				return { x, y: Math.min(Math.max(at.y, box.y + (over ? 0 : box.h / 2)), box.y + box.h) };
+			};
+			const crosses = (a: Point, b: Point, box: Box) =>
+				Array.from({ length: 16 }, (_, i) => (i + 0.5) / 16).some((t) => inside({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, box));
+			const placed: Box[] = [];
+			const margin = narrow ? 8 : 16;
 			leaders = [];
-			for (const note of plate.querySelectorAll<HTMLElement>('[data-note]')) {
+			const notes = [...plate.querySelectorAll<HTMLElement>('[data-note]')];
+			const order = ['ipc', 'engine', 'core', 'platform'];
+			if (narrow) notes.sort((a, b) => order.indexOf(a.dataset.note ?? '') - order.indexOf(b.dataset.note ?? ''));
+			for (const note of notes) {
 				const at = anchors[note.dataset.note ?? ''];
 				if (!at) continue;
 				const w = note.offsetWidth;
 				const h = note.offsetHeight;
 				let best: Box | undefined;
 				let bestScore = Infinity;
-				for (const d of [22, 40, 62, 90, 130]) {
-					for (const [dx, dy] of [[1, -1], [1, 1], [-1, -1], [-1, 1], [0, 1], [0, -1]]) {
-						const box: Box = {
-							x: dx > 0 ? at.x + d : dx < 0 ? at.x - d - w : at.x - w / 2,
-							y: dy > 0 ? at.y + d : at.y - d - h,
-							w,
-							h,
-						};
-						if (box.x < 16 || box.y < 0 || box.x + w > width - 16 || box.y + h > height - 12) continue;
-						if (blocked.some((b) => overlaps(box, b))) continue;
-						const covered = ink.filter((p) => inside(p, box, 4)).length;
-						const score = covered * 10 + d;
-						if (score < bestScore) {
-							bestScore = score;
-							best = box;
-						}
+				const distances = narrow ? [16, 22, 40, 62, 90, 130] : [22, 40, 62, 90, 130];
+				const directions = [[1, -1], [1, 1], [-1, -1], [-1, 1], [0, 1], [0, -1]];
+				// Across and down apart on a phone, where a spot is often free only close beside
+				// the track and further down.
+				const spots = distances.flatMap((d) => (narrow ? distances : [d]).flatMap((e) => directions.map(([dx, dy]) => ({ d, e, dx, dy }))));
+				for (const { d, e, dx, dy } of spots) {
+					const box: Box = {
+						x: dx > 0 ? at.x + d : dx < 0 ? at.x - d - w : at.x - w / 2,
+						y: dy > 0 ? at.y + e : at.y - e - h,
+						w,
+						h,
+					};
+					if (box.x < margin || box.y < 0 || box.x + w > width - margin || box.y + h > height - 12) continue;
+					if (blocked.some((b) => overlaps(box, b))) continue;
+					const covered = ink.filter((p) => inside(p, box, 4)).length;
+					const through = placed.some((b) => crosses(at, edgeOf(at, box), b));
+					const score = covered * 10 + Math.max(d, e) + (through ? 400 : 0);
+					if (score < bestScore) {
+						bestScore = score;
+						best = box;
 					}
 				}
 				if (!best) {
@@ -252,7 +274,8 @@ const isTr = text.htmlLang === 'tr';
 				note.style.visibility = '';
 				note.style.transform = `translate(${best.x}px, ${best.y}px)`;
 				blocked.push(best);
-				const edge = { x: Math.min(Math.max(at.x, best.x), best.x + best.w), y: Math.min(Math.max(at.y, best.y + best.h / 2), best.y + best.h) };
+				placed.push(best);
+				const edge = edgeOf(at, best);
 				const reach = Math.hypot(edge.x - at.x, edge.y - at.y);
 				const from = note.dataset.note === 'core' ? 13 : 4;
 				if (reach > from + 6) {
@@ -420,6 +443,8 @@ const isTr = text.htmlLang === 'tr';
 		isolation: isolate;
 		display: grid;
 		grid-template-rows: auto 1fr auto;
+		/* Never wider than the plate: at 320px the command widened it and cut the strip's right end. */
+		grid-template-columns: minmax(0, 1fr);
 	}
 	/* The same two gradients in the negative's inks (plate #1e2120, lit centre #272b29, a deeper
 	   vignette), rendered the same way. */
@@ -606,7 +631,8 @@ const isTr = text.htmlLang === 'tr';
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		padding: 0 var(--gutter) var(--space-3);
+		/* Clear of the corner cross below it (14px in, 22px tall), and still in the text's column. */
+		padding: 0 var(--gutter) 2.75rem;
 		font-size: var(--step--1);
 		color: var(--ink-soft);
 	}

@@ -11,8 +11,9 @@ interface Props {
 	docs: string;
 	docsHref: string;
 	github: string;
+	windows: string;
 }
-const { copy, copied, docs, docsHref, github } = Astro.props;
+const { copy, copied, docs, docsHref, github, windows } = Astro.props;
 ---
 
 <div class="actions">
@@ -30,6 +31,7 @@ const { copy, copied, docs, docsHref, github } = Astro.props;
 		{github}
 	</a>
 </div>
+<p class="windows">{windows} <code>npm create lepton-app@beta</code></p>
 
 <style>
 	.actions {
@@ -61,6 +63,17 @@ const { copy, copied, docs, docsHref, github } = Astro.props;
 	}
 	.actions :global(.strip) {
 		min-height: 3.4rem;
+	}
+	.windows {
+		margin: var(--space-2) 0 0;
+		color: var(--ink-soft);
+	}
+	.windows code {
+		font-family: var(--font-mono);
+		font-size: 0.92em;
+		color: var(--ink);
+		white-space: nowrap;
+		user-select: all;
 	}
 	@media (max-width: 30rem) {
 		.actions {

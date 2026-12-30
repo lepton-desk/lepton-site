@@ -19,13 +19,17 @@ export interface LandingText {
 		otherLabel: string;
 	};
 	plate: {
+		/** Before "Linux <and> Windows", which are marked English: Turkish capitals would dot their i. */
 		id: string;
+		and: string;
 		offer: string;
 		copy: string;
 		copied: string;
 		docs: string;
 		docsHref: string;
 		github: string;
+		/** Before the beta's command: the default one gets a release without Windows. */
+		windows: string;
 		notes: { core: string; ipc: string; engine: string; platform: string };
 		scale: string;
 	};
@@ -88,7 +92,8 @@ export const landing: Record<Lang, LandingText> = {
 			otherLabel: 'Türkçe',
 		},
 		plate: {
-			id: 'Plate 0.1 · Linux',
+			id: 'Plate 0.1 ·',
+			and: '&',
 			offer:
 				'Desktop apps on the web engine your system already has. A Zig core, a Rust CLI, and no browser in the box.',
 			copy: 'Copy',
@@ -96,6 +101,7 @@ export const landing: Record<Lang, LandingText> = {
 			docs: 'Read the docs',
 			docsHref: '/docs/getting-started/',
 			github: 'Source on GitHub',
+			windows: 'On Windows, use the beta:',
 			notes: {
 				core: 'core · Zig',
 				ipc: 'page ↔ core: binary frames, no JSON',
@@ -117,7 +123,7 @@ export const landing: Record<Lang, LandingText> = {
 				{
 					name: 'Servo',
 					where: 'Linux',
-					note: 'Optional, for those who’d rather avoid WebKit. Servo doesn’t cover the whole web yet, so it stays experimental. It is not in a release: --servo says so rather than building with WPE WebKit. Built in CI, it already serves a lepton:// page and carries the page’s calls to the core intact.',
+					note: 'Optional, for those who’d rather avoid WebKit. Servo doesn’t cover the whole web yet, so it stays experimental. In the 0.1.9 beta: install its library, then build with --servo. Without the library the build is refused with that reason.',
 					status: 'experimental',
 				},
 				{
@@ -256,7 +262,8 @@ export const landing: Record<Lang, LandingText> = {
 			otherLabel: 'English',
 		},
 		plate: {
-			id: 'Levha 0.1 · Linux',
+			id: 'Levha 0.1 ·',
+			and: 've',
 			offer:
 				'Sisteminizde zaten olan web motoruyla masaüstü uygulamaları. Zig çekirdek, Rust CLI ve kutuda tarayıcı yok.',
 			copy: 'Kopyala',
@@ -264,6 +271,7 @@ export const landing: Record<Lang, LandingText> = {
 			docs: 'Belgeleri oku',
 			docsHref: '/tr/docs/getting-started/',
 			github: 'Kaynak kod GitHub’da',
+			windows: 'Windows’ta betayı kullanın:',
 			notes: {
 				core: 'çekirdek · Zig',
 				ipc: 'sayfa ↔ çekirdek: ikili çerçeveler, JSON yok',
@@ -285,7 +293,7 @@ export const landing: Record<Lang, LandingText> = {
 				{
 					name: 'Servo',
 					where: 'Linux',
-					note: 'WebKit istemeyenler için isteğe bağlı. Servo henüz webin tamamını karşılamıyor, bu yüzden deneysel. Henüz bir sürümde yok: --servo, WPE WebKit ile derlemek yerine bunu söylüyor. CI’da derlenen Servo, lepton:// üzerinden bir sayfa sunuyor ve sayfanın çekirdeğe çağrılarını bozulmadan taşıyor.',
+					note: 'WebKit istemeyenler için isteğe bağlı. Servo henüz webin tamamını karşılamıyor, bu yüzden deneysel. 0.1.9 betasında: kütüphanesini kurun, --servo ile derleyin. Kütüphane yoksa derleme, nedenini söyleyerek durur.',
 					status: 'experimental',
 				},
 				{
